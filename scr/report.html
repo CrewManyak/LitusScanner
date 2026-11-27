@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>LitusScanner Raporu</title>
+<style>
+:root{--bg:#08080c;--panel:#101018;--card:#15151f;--line:#252533;--text:#ececf2;--muted:#8b8b9d;--accent:#ff3b4e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 500px at 50% -120px,#2a0e17 0,var(--bg) 60%) no-repeat,var(--bg);color:var(--text);font:14px/1.55 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#ff3b4e,#b3123a);display:grid;place-items:center;font-style:normal;font-size:14px}
+.brand b{color:var(--accent)}
+.meta{color:var(--muted);font-size:12.5px;text-align:right}
+.hero{display:grid;grid-template-columns:260px 1fr;gap:26px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;animation:up .45s ease both}
+.gauge{position:relative;width:230px;height:230px;margin:auto}
+.gauge svg{transform:rotate(-90deg);width:100%;height:100%}
+.gauge circle{fill:none;stroke-width:14;stroke-linecap:round}
+.gauge .track{stroke:#1e1e2b}
+.gauge .value{transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.gauge .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .num strong{font-size:54px;font-weight:900;line-height:1}
+.gauge .num span{color:var(--muted);font-size:12px;margin-top:4px;letter-spacing:.08em}
+h1{font-size:28px;font-weight:900;margin-bottom:4px}
+.explain{color:var(--muted);margin-bottom:16px}
+.reasons{list-style:none}
+.reasons li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.reasons li span{overflow-wrap:anywhere}
+.reasons li b{white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;animation:up .45s ease both}
+.stat strong{display:block;font-size:30px;font-weight:900}
+.stat span{color:var(--muted);font-size:12px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:18px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--text);font:inherit;transition:border-color .2s,transform .2s}
+.cat:hover{border-color:var(--accent);transform:translateY(-2px)}
+.cat.on{border-color:var(--accent);background:#22111a}
+.cat div{display:flex;justify-content:space-between;font-weight:600}
+.cat small{color:var(--muted)}
+.bar{height:6px;background:#22222f;border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;border-radius:3px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 13.5px "Segoe UI",system-ui,sans-serif;padding:10px 12px;cursor:pointer;white-space:nowrap}
+nav button.on{color:#fff;border-color:var(--accent)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:16px;padding:5px 14px;cursor:pointer;font:600 12.5px "Segoe UI",system-ui,sans-serif}
+.chip.on{color:#fff;border-color:var(--accent);background:#33141d}
+input[type=search]{margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:7px 12px;min-width:220px;font:inherit}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden;animation:up .35s ease both}
+summary{display:flex;gap:12px;align-items:center;padding:11px 14px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:#1c1c29}
+.pct{min-width:54px;text-align:center;border-radius:8px;padding:5px 4px;color:#09090d;font-weight:900}
+.who{flex:1;min-width:0}
+.who b{display:block;overflow-wrap:anywhere}
+.who small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.tag{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.tag.live{background:#3a141c;border-color:var(--accent);color:#ff8a96}
+.tag.mods{background:#33270f;border-color:#c98a1c;color:#f2cc60}
+.body{padding:2px 14px 14px;border-top:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:3px 12px;margin:10px 0;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span{overflow-wrap:anywhere}
+.det{background:#0e0e15;border-radius:9px;padding:9px 12px;margin-top:8px;font:12px/1.6 Consolas,monospace;color:#c8c8d6;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:13px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--muted);font-weight:600;background:#1b1b27}
+.scroll{overflow-x:auto}
+h3{font-size:14px;margin:18px 0 8px}
+.empty{color:var(--muted);padding:24px;text-align:center}
+footer{color:var(--muted);font-size:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.warn{background:#2a2210;border:1px solid #7a5d14;color:#f2cc60;border-radius:12px;padding:10px 14px;margin-top:12px}
+.review{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:14px;padding:14px 16px;margin-top:14px}
+.review.r1{border-left-color:#4ade80}.review.r2{border-left-color:#f2cc60}.review.r3{border-left-color:var(--accent)}
+.rhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.rhead span{color:var(--muted)}
+.rnotes{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.review details{margin:8px 0 0}
+.step{padding:3px 0;color:var(--muted)}.step.done{color:var(--text)}
+.actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px}
+.guide>div{background:#1b1b27;border-radius:9px;padding:9px 12px}.guide b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}.guide p{font-size:13px}
+.tag.ok{background:#3a141c;border-color:var(--accent);color:#fff}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.meta{text-align:left}input[type=search]{margin-left:0;width:100%}.kv{grid-template-columns:1fr}.tag{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{nav,.tools,.actions,.cats{display:none}section[hidden]{display:block!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const color = s => s >= 85 ? "#ff3b4e" : s >= 60 ? "#ff9f1c" : s >= 30 ? "#f2cc60" : "#6f6f80";
+const levelColor = ["#4ade80", "#f2cc60", "#ff9f1c", "#ff3b4e"][D.level];
+// tum icerik textContent ile yazilir: dosya adlari HTML olarak calisamaz
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function add(parent, ...kids) { kids.forEach(k => k && parent.appendChild(k)); return parent; }
+const app = document.getElementById("app");
+
+// baslik
+const brand = add(el("div", "brand"), el("i", "", "L"), add(el("span", "", "Litus"), el("b", "", "Scanner")));
+const meta = add(el("div", "meta"), el("div", "", D.player || "Oyuncu belirtilmedi"), el("div", "", D.date + "  •  " + D.mode));
+add(app, add(el("header"), brand, meta));
+
+// ana gosterge
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.createElementNS(NS, "svg");
+svg.setAttribute("viewBox", "0 0 200 200");
+const R = 86, LEN = 2 * Math.PI * R;
+function circle(cls, stroke) {
+  const c = document.createElementNS(NS, "circle");
+  c.setAttribute("class", cls); c.setAttribute("cx", 100); c.setAttribute("cy", 100); c.setAttribute("r", R);
+  if (stroke) c.style.stroke = stroke;
+  svg.appendChild(c); return c;
+}
+circle("track");
+const arc = circle("value", levelColor);
+arc.style.strokeDasharray = LEN; arc.style.strokeDashoffset = LEN;
+const num = el("strong", "", "%0"); num.style.color = levelColor;
+const gauge = add(el("div", "gauge"), svg, add(el("div", "num"), num, el("span", "", "HİLE OLASILIĞI")));
+const right = el("div");
+const h1 = el("h1", "", D.title); h1.style.color = levelColor;
+add(right, h1, el("div", "explain", D.explain));
+const reasons = el("ul", "reasons");
+D.reasons.forEach(r => add(reasons, add(el("li"), el("span", "", r.text), el("b", "", (r.points < 0 ? "" : "+") + r.points))));
+if (!D.reasons.length) add(reasons, add(el("li"), el("span", "", "Puan getiren iz yok."), el("b", "", "0")));
+add(right, reasons);
+if (!D.java) add(right, el("div", "warn", "Minecraft/Java tarama sırasında açık değildi: bellek ve enjeksiyon kontrolü yapılamadı, yüzde olduğundan düşük olabilir."));
+if (D.cancelled) add(right, el("div", "warn", "Tarama tamamlanmadı: sonuçlar eksik."));
+add(app, add(el("section", "hero"), gauge, right));
+
+// yetkili degerlendirmesi
+const V = D.review;
+if (V && (V.decision > 0 || V.staff || V.notes || V.steps.some(s => s.done))) {
+  const box = el("section", "review r" + V.decision);
+  add(box, add(el("div", "rhead"), el("b", "", "Yetkili kararı: " + V.decisionText), el("span", "", (V.staff ? "Yetkili: " + V.staff : "") + "   Kontrol listesi " + V.steps.filter(s => s.done).length + "/" + V.steps.length)));
+  if (V.notes) add(box, el("div", "rnotes", V.notes));
+  const dl = el("details"); add(dl, add(el("summary"), el("span", "", "Kontrol listesi")));
+  const body = el("div", "body");
+  V.steps.forEach(s => add(body, el("div", s.done ? "step done" : "step", (s.done ? "✓  " : "✗  ") + s.text)));
+  add(dl, body); add(box, dl);
+  add(app, box);
+}
+const actions = el("div", "actions");
+const copy = el("button", "chip", "Discord özetini kopyala");
+copy.onclick = () => {
+  const done = () => { copy.textContent = "Kopyalandı ✓"; setTimeout(() => copy.textContent = "Discord özetini kopyala", 1800); };
+  const fallback = () => { const t = el("textarea"); t.value = D.summary; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done(); };
+  if (navigator.clipboard) navigator.clipboard.writeText(D.summary).then(done, fallback); else fallback();
+};
+const print = el("button", "chip", "Yazdır / PDF kaydet");
+print.onclick = () => window.print();
+add(actions, copy, print);
+add(app, actions);
+requestAnimationFrame(() => setTimeout(() => { arc.style.strokeDashoffset = LEN * (1 - D.score / 100); }, 80));
+const t0 = performance.now();
+(function count(now) {
+  const k = Math.min(1, ((now || t0) - t0) / 1200);
+  num.textContent = "%" + Math.round(D.score * (1 - Math.pow(1 - k, 3)));
+  if (k < 1) requestAnimationFrame(count);
+})();
+setTimeout(() => { num.textContent = "%" + D.score; }, 1500);
+
+// sayaclar
+const f = D.findings;
+const stats = el("div", "stats");
+[["Kesin %85+", f.filter(x => x.score >= 85).length, "#ff3b4e"],
+ ["Şüpheli %60+", f.filter(x => x.score >= 60 && x.score < 85).length, "#ff9f1c"],
+ ["Kontrol %30+", f.filter(x => x.score < 60).length, "#f2cc60"],
+ ["Bypass uyarısı", D.issues.filter(x => x.score >= 15).length, "#b58cff"]].forEach(([label, n, c]) => {
+  const v = el("strong", "", n); v.style.color = c;
+  add(stats, add(el("div", "stat"), v, el("span", "", label)));
+});
+add(app, stats);
+
+// kategoriler
+let category = -1, level = "all", query = "";
+const cats = el("div", "cats");
+D.categories.forEach((c, i) => {
+  const b = el("button", "cat");
+  const fill = el("i"); fill.style.background = color(c.score);
+  add(b, add(el("div"), el("span", "", c.name), el("span", "", c.count ? "%" + c.score : "—")), el("small", "", c.count + " tespit"), add(el("div", "bar"), fill));
+  b.onclick = () => {
+    category = category === i ? -1 : i;
+    [...cats.children].forEach((x, j) => x.classList.toggle("on", j === category));
+    show("Tespitler"); drawFindings();
+  };
+  add(cats, b);
+  setTimeout(() => { fill.style.width = c.score + "%"; }, 150);
+});
+add(app, cats);
+
+// sekmeler
+const nav = el("nav"), pages = {};
+function page(name, count) {
+  const b = el("button", "", count === undefined ? name : name + " (" + count + ")");
+  b.onclick = () => show(name);
+  const p = el("section"); p.hidden = true;
+  pages[name] = { b, p };
+  add(nav, b);
+  return p;
+}
+function show(name) {
+  Object.keys(pages).forEach(k => { pages[k].p.hidden = k !== name; pages[k].b.classList.toggle("on", k === name); });
+}
+const pFind = page("Tespitler", f.length), pTime = page("Zaman çizelgesi", D.timeline.length),
+      pSys = page("Bypass uyarıları", D.issues.length), pInfo = page("Sistem ve hesaplar"), pLow = page("Düşük güvenli", D.low.length);
+add(app, nav);
+Object.values(pages).forEach(x => add(app, x.p));
+
+// tespitler
+const tools = el("div", "tools");
+[["all", "Tümü"], ["85", "Kesin"], ["60", "Şüpheli"], ["30", "Kontrol"], ["live", "Şu an aktif"]].forEach(([key, label]) => {
+  const c = el("button", "chip" + (key === "all" ? " on" : ""), label);
+  c.onclick = () => { level = key; [...tools.querySelectorAll(".chip")].forEach(x => x.classList.toggle("on", x === c)); drawFindings(); };
+  add(tools, c);
+});
+const search = el("input"); search.type = "search"; search.placeholder = "Ad, yol veya detayda ara";
+search.oninput = () => { query = search.value.toLocaleLowerCase("tr"); drawFindings(); };
+add(tools, search);
+const list = el("div");
+add(pFind, tools, list);
+
+function kv(pairs) {
+  const g = el("div", "kv");
+  pairs.forEach(([k, v]) => add(g, el("span", "", k), el("span", "", v)));
+  return g;
+}
+function drawFindings() {
+  list.textContent = "";
+  const rows = f.filter(x =>
+    (category < 0 || x.category === category) &&
+    (level === "all" || (level === "85" && x.score >= 85) || (level === "60" && x.score >= 60 && x.score < 85) || (level === "30" && x.score < 60) || (level === "live" && x.live > 0)) &&
+    (!query || (x.name + " " + x.path + " " + x.details.join(" ")).toLocaleLowerCase("tr").includes(query)));
+  if (!rows.length) { add(list, el("div", "empty", "Bu filtrede tespit yok.")); return; }
+  rows.forEach((x, i) => {
+    const d = el("details"); d.style.animationDelay = Math.min(i, 12) * 30 + "ms";
+    const pct = el("span", "pct", "%" + x.score); pct.style.background = color(x.score);
+    const who = add(el("div", "who"), el("b", "", x.name), el("small", "", x.path), el("small", "", x.sources.join("  •  ") + (x.ago ? "  —  " + x.ago : "")));
+    add(d, add(el("summary"), pct, who, x.confirmed ? el("span", "tag ok", "YETKİLİ DOĞRULADI") : null, el("span", "tag" + (x.live === 2 ? " live" : x.live === 1 ? " mods" : ""), x.liveText)));
+    const body = el("div", "body");
+    const guide = el("div", "guide");
+    [["Ne demek?", x.meaning], ["Nasıl doğrulanır?", x.verify], ["Yanlış alarm olabilir mi?", x.falseAlarm]].forEach(([q, a]) => add(guide, add(el("div"), el("b", "", q), el("p", "", a))));
+    add(body, guide);
+    add(body, kv([["Kategori", D.categoryNames[x.category]], ["Durum", x.status], ["Aktiflik", x.liveText], ["Son çalıştırma / değişim", x.last + (x.ago ? "  (" + x.ago + ")" : "")], ["İlk görülme", x.first], ["Kanıt türü", x.certain ? "Kesin iz" : "Tek başına kesin değil"]]));
+    x.details.forEach(t => add(body, el("div", "det", t.replace(/ ;; /g, "\n   - ").replace(/; /g, "\n• ").replace(/ \| /g, "\n• "))));
+    add(d, body);
+    if (i < 2 && x.score >= 85) d.open = true;
+    add(list, d);
+  });
+}
+drawFindings();
+
+function table(head, rows, empty) {
+  if (!rows.length) return el("div", "empty", empty);
+  const t = el("table");
+  add(t, add(el("tr"), ...head.map(h => el("th", "", h))));
+  rows.forEach(r => add(t, add(el("tr"), ...r.map(c => (c instanceof Node) ? add(el("td"), c) : el("td", "", c)))));
+  return add(el("div", "scroll"), t);
+}
+function badge(s) { const b = el("span", "pct", "%" + s); b.style.background = color(s); return b; }
+
+add(pTime, table(["Zaman", "Taramaya göre", "Olay", "Ne", "Puan"], D.timeline.map(x => [x.time, x.ago, x.kind, x.text, badge(x.score)]), "Zaman bilgisi olan olay yok."));
+add(pSys, table(["Puan", "Uyarı", "Açıklama", "Zaman"], D.issues.map(x => [badge(x.score), x.title, x.text + (x.state ? "\n" + x.state : ""), x.time ? x.time + " (" + x.ago + ")" : ""]), "Bypass uyarısı yok."));
+add(pInfo, el("h3", "", "Tarama bilgisi"), table(["Alan", "Değer"], D.info, ""));
+add(pInfo, el("h3", "", "Minecraft hesap adları"), table(["Hesap", "Kaynak", "Son görülme"], D.accounts.map(a => [a.name, a.source, a.seen]), "Hesap adı bulunamadı."));
+add(pInfo, el("h3", "", "USB depolama geçmişi"), table(["Aygıt"], D.usb.map(u => [u]), "Kayıt yok."));
+add(pInfo, el("h3", "", "Tarama notları"), table(["Not"], D.notes.map(n => [n]), "Not yok."));
+if (D.hidden.length) add(pInfo, el("h3", "", "Elle gizlenen kayıtlar"), table(["Kayıt"], D.hidden.map(h => [h]), ""));
+if (D.glossary.length) add(pFind, el("h3", "", "Bulunan modül adlarının anlamı"), table(["Modül", "Ne yapar"], D.glossary, ""));
+add(pLow, el("div", "explain", "Yalnızca sezgisel veya doğrulanmış kayıtlar. Hile kanıtı sayılmaz."), table(["Puan", "Ad", "Konum"], D.low.map(x => [badge(x.score), x.name, x.path]), "Kayıt yok."));
+
+add(app, el("footer", "", "Hile olasılığı, bulunan izlerden kurallarla hesaplanan bir göstergedir; ölçülmüş bir istatistik ve tek başına ban kanıtı değildir. LitusScanner yalnızca okur. Kernel seviyesindeki ve donanımla çalışan hileler görülemeyebilir."));
+show("Tespitler");
+</script>
+</body>
+</html>
